@@ -13,70 +13,106 @@
 <body>
   <div class="app-container">
     <section id="loginScreen" class="login-screen">
-      <div class="login-brand">
-        <img src="icons/icon-192.png" alt="Logo KasWarga" class="login-logo" onerror="this.style.display='none'" />
-        <div>
-          <h1 class="login-title">KASWARGA <span>LITE</span></h1>
-          <p class="login-sub">Pencatat Kas & Iuran Lingkungan RT/RW</p>
-        </div>
-      </div>
-
-      <div class="login-badge-wrap">
-        <span class="badge-live">OFFLINE READY • PWA</span>
-      </div>
-
-     <div class="login-hero-banner" id="loginHeroBanner">
-        <div class="banner-slides" id="bannerSlides">
-          <div class="banner-slide active">
-            <div class="balai-sign">🏛️ BALAI RT • TRANSPARANSI KAS</div>
-            <h3>Kelola Kas Lingkungan Lebih Rapi</h3>
-            <p id="bannerLiveInfo">Siap mencatat pemasukan, pengeluaran, dan saldo kas secara offline.</p>
-          </div>
-
-          <div class="banner-slide">
-            <div class="balai-sign">✅ CEKLIS IURAN SEKALI KETUK</div>
-            <h3>Pantau Status Lunas Warga</h3>
-            <p>Tandai warga yang sudah bayar iuran dan saldo kas otomatis bertambah tanpa hitung manual.</p>
-            <button type="button" class="banner-demo-btn" id="btnBannerDemoCheck">Coba Ketuk Simulasi: Belum Lunas</button>
-          </div>
-
-          <div class="banner-slide">
-            <div class="balai-sign">📢 LAPORAN WHATSAPP INSTAN</div>
-            <h3>Kirim Rekap ke Grup RT / Masjid</h3>
-            <p>Susun laporan keuangan beserta daftar warga yang sudah & belum lunas hanya dalam 1 klik.</p>
+      <div class="login-top-area">
+        <div class="login-brand">
+          <img src="icons/icon-192.png" alt="Logo KasWarga" class="login-logo" onerror="this.style.display='none'" />
+          <div>
+            <h1 class="login-title">KASWARGA <span>LITE</span></h1>
+            <p class="login-sub">Pencatat Kas & Iuran Lingkungan RT/RW</p>
           </div>
         </div>
 
-        <div class="banner-controls">
-          <button type="button" class="banner-arrow" id="btnBannerPrev" aria-label="Sebelumnya">‹</button>
+        <div class="login-badge-wrap">
+          <span class="badge-live">OFFLINE READY • PWA</span>
+        </div>
+
+        <div class="login-hero-banner" id="loginHeroBanner">
+          <div class="banner-slides" id="bannerSlides">
+            <div class="banner-slide active">
+              <div class="balai-illustration" id="btnTapBalai" title="Ketuk ilustrasi Balai RT">
+                <svg viewBox="0 0 360 155" width="100%" height="145" xmlns="http://www.w3.org/2000/svg">
+                  <defs>
+                    <linearGradient id="skyGlow" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0%" stop-color="#10B981" stop-opacity="0.18"/>
+                      <stop offset="100%" stop-color="#0B0F15" stop-opacity="0"/>
+                    </linearGradient>
+                    <linearGradient id="roofGrad" x1="0" y1="0" x2="1" y2="1">
+                      <stop offset="0%" stop-color="#D97706"/>
+                      <stop offset="100%" stop-color="#92400E"/>
+                    </linearGradient>
+                  </defs>
+                  <rect width="360" height="155" rx="16" fill="url(#skyGlow)"/>
+                  <ellipse cx="180" cy="142" rx="165" ry="12" fill="#064E3B" opacity="0.7"/>
+                  <polygon points="95,52 180,14 265,52" fill="url(#roofGrad)"/>
+                  <rect x="110" y="52" width="140" height="82" rx="4" fill="#FEF3C7"/>
+                  <rect x="148" y="42" width="64" height="16" rx="4" fill="#FFFBEB" stroke="#D97706" stroke-width="1.5"/>
+                  <text x="180" y="53" text-anchor="middle" font-size="8.5" font-weight="800" fill="#78350F">BALAI RT</text>
+                  <circle cx="180" cy="29" r="9" fill="#FBBF24" stroke="#B45309" stroke-width="1.5"/>
+                  <text x="180" y="32" text-anchor="middle" font-size="9" font-weight="800" fill="#78350F">Rp</text>
+                  <rect x="122" y="68" width="22" height="28" rx="2" fill="#FDE68A" stroke="#B45309" stroke-width="1"/>
+                  <rect x="216" y="68" width="22" height="28" rx="2" fill="#FDE68A" stroke="#B45309" stroke-width="1"/>
+                  <rect x="166" y="76" width="28" height="58" rx="3" fill="#92400E"/>
+                  <circle cx="72" cy="64" r="13" fill="#FDBA74"/>
+                  <path d="M59,60 Q72,46 85,60" fill="#1E293B"/>
+                  <rect x="56" y="78" width="32" height="42" rx="10" fill="#10B981"/>
+                  <rect x="78" y="84" width="22" height="16" rx="3" fill="#1E293B" stroke="#34D399" stroke-width="1.5"/>
+                  <circle cx="176" cy="74" r="11" fill="#FDBA74"/>
+                  <path d="M165,71 Q176,60 187,71" fill="#E2E8F0"/>
+                  <rect x="163" y="86" width="26" height="38" rx="8" fill="#D97706"/>
+                  <circle cx="222" cy="78" r="10.5" fill="#FDBA74"/>
+                  <path d="M211,76 Q222,64 233,76" fill="#1E293B"/>
+                  <rect x="210" y="90" width="24" height="34" rx="8" fill="#0284C7"/>
+                  <rect x="266" y="102" width="36" height="32" rx="4" fill="#D97706" stroke="#92400E" stroke-width="1.5"/>
+                  <circle cx="284" cy="96" r="7" fill="#FBBF24"/>
+                </svg>
+              </div>
+              <p class="banner-caption" id="bannerLiveInfo">Ketuk ilustrasi atau geser untuk melihat fitur KasWarga Lite</p>
+            </div>
+
+            <div class="banner-slide">
+              <div class="balai-sign">✅ CEKLIS IURAN SEKALI KETUK</div>
+              <h3>Pantau Status Lunas Warga</h3>
+              <p>Tandai warga yang sudah bayar iuran dan saldo kas otomatis bertambah tanpa hitung manual.</p>
+              <button type="button" class="banner-demo-btn" id="btnBannerDemoCheck">Coba Ketuk Simulasi: Belum Lunas</button>
+            </div>
+
+            <div class="banner-slide">
+              <div class="balai-sign">📢 LAPORAN WHATSAPP INSTAN</div>
+              <h3>Kirim Rekap ke Grup RT / Masjid</h3>
+              <p>Susun laporan keuangan beserta daftar warga yang sudah & belum lunas hanya dalam 1 klik.</p>
+            </div>
+          </div>
+
           <div class="banner-dots" id="bannerDots">
-            <button type="button" class="dot active" data-slide="0"></button>
-            <button type="button" class="dot" data-slide="1"></button>
-            <button type="button" class="dot" data-slide="2"></button>
+            <button type="button" class="dot active" data-slide="0" aria-label="Slide 1"></button>
+            <button type="button" class="dot" data-slide="1" aria-label="Slide 2"></button>
+            <button type="button" class="dot" data-slide="2" aria-label="Slide 3"></button>
           </div>
-          <button type="button" class="banner-arrow" id="btnBannerNext" aria-label="Berikutnya">›</button>
         </div>
       </div>
 
-      <div class="card login-card">
+      <div class="login-bottom-sheet">
         <h2 class="login-welcome">Selamat Datang, Pengurus!</h2>
-        <p class="hint-text">Masuk untuk mengelola kas & iuran warga (akun baru otomatis terdaftar saat pertama masuk).</p>
+        <p class="login-welcome-sub">Masuk untuk mengelola kas & iuran warga</p>
 
         <form id="loginForm">
-          <div class="form-group">
-            <label for="loginPhone">Nomor WhatsApp / ID Pengurus</label>
-            <div class="input-with-prefix">
-              <span class="prefix-flag">🇮🇩 +62</span>
-              <input type="text" id="loginPhone" placeholder="812-3456-7890" required />
+          <div class="mockup-field">
+            <div class="mockup-flag-box" aria-hidden="true">
+              <span class="flag-id"></span>
+            </div>
+            <div class="mockup-field-body">
+              <label for="loginPhone">Nomor WhatsApp / ID Pengurus</label>
+              <input type="text" id="loginPhone" placeholder="Masukkan Nomor WA atau ID Pengurus" required />
             </div>
           </div>
 
-          <div class="form-group">
-            <label for="loginPin">PIN Keamanan (6 Digit)</label>
-            <div class="input-with-suffix">
+          <div class="mockup-field">
+            <div class="mockup-lock-box" aria-hidden="true">🔒</div>
+            <div class="mockup-field-body">
+              <label for="loginPin">PIN Keamanan (6 Digit)</label>
               <input type="password" id="loginPin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required />
-              <button type="button" class="btn-eye" id="btnTogglePin" title="Lihat/Sembunyikan PIN">👁️</button>
             </div>
+            <button type="button" class="btn-eye" id="btnTogglePin" title="Lihat/Sembunyikan PIN">👁️</button>
           </div>
 
           <div class="login-options">
@@ -84,19 +120,19 @@
               <input type="checkbox" id="loginRemember" checked />
               <span>Ingat Saya</span>
             </label>
-            <button type="button" class="btn-link" id="btnResetPinHint">Lupa PIN?</button>
+            <button type="button" class="btn-link-emerald-plain" id="btnResetPinHint">Lupa PIN?</button>
           </div>
 
-          <button type="submit" class="btn-primary">MASUK KE DASHBOARD</button>
+          <button type="submit" class="btn-pill-emerald">MASUK KE DASHBOARD</button>
         </form>
 
         <div class="login-divider">
           <span>Atau</span>
           <button type="button" class="btn-link-emerald" id="btnWargaView">Masuk sebagai Warga (Cek Iuran)</button>
         </div>
-      </div>
 
-      <p class="login-footer-note">🔒 Data Tersimpan Aman di Perangkat • KasWarga Lite v1.1</p>
+        <p class="login-footer-note">🔒 Data Tersimpan Aman di Perangkat • KasWarga Lite v1.0</p>
+      </div>
     </section>
 
     <div id="mainAppView" class="hidden">

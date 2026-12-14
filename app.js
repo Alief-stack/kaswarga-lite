@@ -27,8 +27,8 @@ const defaultState = {
 let currentSession = null;
 let state = structuredClone(defaultState);
 
-function normalizePhone(raw) {
-  return String(raw || '').replace(/\D/g, '');
+function normalizeUserId(raw) {
+  return String(raw || '').trim().toLowerCase();
 }
 
 function getAuthStore() {
@@ -43,13 +43,13 @@ function saveAuthStore(store) {
   localStorage.setItem(AUTH_KEY, JSON.stringify(store));
 }
 
-function getStorageKeyForUser(phone) {
-  return STORAGE_PREFIX + (phone || 'default');
+function getStorageKeyForUser(userId) {
+  return STORAGE_PREFIX + (userId || 'default');
 }
 
-function loadUserData(phone) {
+function loadUserData(userId) {
   try {
-    const raw = localStorage.getItem(getStorageKeyForUser(phone));
+    const raw = localStorage.getItem(getStorageKeyForUser(userId));
     if (raw) return JSON.parse(raw);
 
     const legacyRaw = localStorage.getItem('kaswarga_lite_v1');
@@ -63,7 +63,7 @@ function loadUserData(phone) {
 
 function saveState() {
   if (!currentSession || currentSession.role !== 'admin') return;
-  localStorage.setItem(getStorageKeyForUser(currentSession.phone), JSON.stringify(state));
+  localStorage.setItem(getStorageKeyForUser(currentSession.userId), JSON.stringify(state));
   renderAll();
 }
 
@@ -80,14 +80,14 @@ function showToast(msg) {
 
 function enterDashboard(session) {
   currentSession = session;
-  state = loadUserData(session.phone);
+  state = loadUserData(session.userId);
 
   document.getElementById('loginScreen').classList.add('hidden');
   document.getElementById('mainAppView').classList.remove('hidden');
 
   const isAdmin = session.role === 'admin';
   document.getElementById('roleBadge').textContent = isAdmin
-    ? `PENGURUS • +62${session.phone}`
+    ? `PENGURUS • ${session.displayId}`
     : 'MODE WARGA (CEK IURAN)';
 
   document.querySelectorAll('.admin-only').forEach(el => {
@@ -294,13 +294,93 @@ window.deleteWarga = function (wargaId) {
   showToast('Nama warga dihapus');
 };
 
-document.addEventListener('DOMContentLoaded', () => {
-  document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
+function initInteractiveBanner() {
+  const slides = document.querySelectorAll('#bannerSlides .banner-slide');
+  const dots = document.querySelectorAll('#bannerDots .dot');
+  const bannerEl = document.getElementById('loginHeroBanner');
+  if (!slides.length || !bannerEl) return;
+
+  let currentSlide = 0;
+  let autoTimer = null;
+  let touchStartX = 0;
 
   const store = getAuthStore();
-  const savedPhones = Object.keys(store.accounts);
-  if (savedPhones.length > 0) {
-    document.getElementById('loginPhone').value = savedPhones[0];
+  const userIds = Object.keys(store.accounts);
+  if (userIds.length > 0) {
+    const previewData = loadUserData(userIds[0]);
+    const paidCount = previewData.warga.filter(w => w.paid).length;
+    const liveInfo = document.getElementById('bannerLiveInfo');
+    if (liveInfo) {
+      liveInfo.textContent = `${previewData.settings.orgName} • ${paidCount}/${previewData.warga.length} warga tercatat lunas.`;
+    }
+  }
+
+  const slidesTrack = document.getElementById('bannerSlides');
+
+  function showSlide(index) {
+    currentSlide = (index + slides.length) % slides.length;
+    if (slidesTrack) {
+      slidesTrack.style.transform = `translateX(-${currentSlide * 100}%)`;
+    }
+    slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
+    dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
+  }
+
+  function resetAutoPlay() {
+    clearInterval(autoTimer);
+    autoTimer = setInterval(() => showSlide(currentSlide + 1), 4200);
+  }
+
+  dots.forEach(dot => {
+    dot.addEventListener('click', () => {
+      showSlide(Number(dot.dataset.slide));
+      resetAutoPlay();
+    });
+  });
+
+  const tapBalai = document.getElementById('btnTapBalai');
+  if (tapBalai) {
+    tapBalai.addEventListener('click', () => {
+      showSlide(1);
+      resetAutoPlay();
+    });
+  }
+
+  bannerEl.addEventListener('touchstart', e => {
+    touchStartX = e.changedTouches[0].screenX;
+  }, { passive: true });
+
+  bannerEl.addEventListener('touchend', e => {
+    const diff = e.changedTouches[0].screenX - touchStartX;
+    if (Math.abs(diff) > 40) {
+      showSlide(diff < 0 ? currentSlide + 1 : currentSlide - 1);
+      resetAutoPlay();
+    }
+  }, { passive: true });
+
+  const demoBtn = document.getElementById('btnBannerDemoCheck');
+  if (demoBtn) {
+    let demoPaid = false;
+    demoBtn.addEventListener('click', () => {
+      demoPaid = !demoPaid;
+      demoBtn.classList.toggle('demo-paid', demoPaid);
+      demoBtn.textContent = demoPaid
+        ? '✓ Simulasi: Lunas (+Rp 25.000 masuk kas)'
+        : 'Coba Ketuk Simulasi: Belum Lunas';
+    });
+  }
+
+  resetAutoPlay();
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+  document.getElementById('txDate').value = new Date().toISOString().slice(0, 10);
+  initInteractiveBanner();
+
+  const store = getAuthStore();
+  const savedIds = Object.keys(store.accounts);
+  if (savedIds.length > 0) {
+    document.getElementById('loginPhone').value = store.accounts[savedIds[0]].displayId || savedIds[0];
   }
 
   if (store.activeSession) {
@@ -313,17 +393,18 @@ document.addEventListener('DOMContentLoaded', () => {
   });
 
   document.getElementById('btnResetPinHint').addEventListener('click', () => {
-    showToast('Gunakan nomor WA baru untuk buat akun/PIN baru di perangkat ini');
+    showToast('Masukkan ID/Nomor baru untuk membuat akun & PIN baru');
   });
 
   document.getElementById('loginForm').addEventListener('submit', e => {
     e.preventDefault();
-    const phone = normalizePhone(document.getElementById('loginPhone').value);
+    const rawInput = document.getElementById('loginPhone').value.trim();
+    const userId = normalizeUserId(rawInput);
     const pin = document.getElementById('loginPin').value.trim();
     const remember = document.getElementById('loginRemember').checked;
 
-    if (phone.length < 8) {
-      showToast('Masukkan nomor WhatsApp yang valid');
+    if (userId.length < 3) {
+      showToast('Masukkan Nomor WA atau ID Pengurus minimal 3 karakter');
       return;
     }
     if (!/^\d{6}$/.test(pin)) {
@@ -332,17 +413,21 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const authStore = getAuthStore();
-    if (!authStore.accounts[phone]) {
-      authStore.accounts[phone] = { pin, createdAt: new Date().toISOString() };
+    if (!authStore.accounts[userId]) {
+      authStore.accounts[userId] = {
+        displayId: rawInput,
+        pin,
+        createdAt: new Date().toISOString()
+      };
       showToast('Akun pengurus baru terdaftar & login berhasil!');
-    } else if (authStore.accounts[phone].pin !== pin) {
+    } else if (authStore.accounts[userId].pin !== pin) {
       showToast('PIN salah! Silakan periksa kembali');
       return;
     } else {
       showToast('Selamat datang kembali, Pengurus!');
     }
 
-    const session = { role: 'admin', phone };
+    const session = { role: 'admin', userId, displayId: rawInput };
     authStore.activeSession = remember ? session : null;
     saveAuthStore(authStore);
 
@@ -351,9 +436,9 @@ document.addEventListener('DOMContentLoaded', () => {
 
   document.getElementById('btnWargaView').addEventListener('click', () => {
     const authStore = getAuthStore();
-    const phones = Object.keys(authStore.accounts);
-    const targetPhone = phones[0] || 'default';
-    enterDashboard({ role: 'warga', phone: targetPhone });
+    const userIds = Object.keys(authStore.accounts);
+    const targetId = userIds[0] || 'default';
+    enterDashboard({ role: 'warga', userId: targetId, displayId: 'Warga' });
     showToast('Masuk dalam Mode Cek Warga (Hanya Lihat)');
   });
 
@@ -432,8 +517,8 @@ document.addEventListener('DOMContentLoaded', () => {
     const newPin = document.getElementById('setNewPin').value.trim();
     if (newPin && /^\d{6}$/.test(newPin) && currentSession && currentSession.role === 'admin') {
       const authStore = getAuthStore();
-      if (authStore.accounts[currentSession.phone]) {
-        authStore.accounts[currentSession.phone].pin = newPin;
+      if (authStore.accounts[currentSession.userId]) {
+        authStore.accounts[currentSession.userId].pin = newPin;
         saveAuthStore(authStore);
       }
     }
@@ -492,81 +577,3 @@ if ('serviceWorker' in navigator) {
       .catch(err => console.error('Gagal daftar SW:', err));
   });
 }
-
-function initInteractiveBanner() {
-  const slides = document.querySelectorAll('#bannerSlides .banner-slide');
-  const dots = document.querySelectorAll('#bannerDots .dot');
-  const bannerEl = document.getElementById('loginHeroBanner');
-  if (!slides.length || !bannerEl) return;
-
-  let currentSlide = 0;
-  let autoTimer = null;
-  let touchStartX = 0;
-
-  const store = getAuthStore();
-  const phones = Object.keys(store.accounts);
-  if (phones.length > 0) {
-    const previewData = loadUserData(phones[0]);
-    const paidCount = previewData.warga.filter(w => w.paid).length;
-    const liveInfo = document.getElementById('bannerLiveInfo');
-    if (liveInfo) {
-      liveInfo.textContent = `${previewData.settings.orgName} • ${paidCount}/${previewData.warga.length} warga tercatat lunas.`;
-    }
-  }
-
-  function showSlide(index) {
-    currentSlide = (index + slides.length) % slides.length;
-    slides.forEach((s, i) => s.classList.toggle('active', i === currentSlide));
-    dots.forEach((d, i) => d.classList.toggle('active', i === currentSlide));
-  }
-
-  function resetAutoPlay() {
-    clearInterval(autoTimer);
-    autoTimer = setInterval(() => showSlide(currentSlide + 1), 4200);
-  }
-
-  document.getElementById('btnBannerPrev')?.addEventListener('click', () => {
-    showSlide(currentSlide - 1);
-    resetAutoPlay();
-  });
-
-  document.getElementById('btnBannerNext')?.addEventListener('click', () => {
-    showSlide(currentSlide + 1);
-    resetAutoPlay();
-  });
-
-  dots.forEach(dot => {
-    dot.addEventListener('click', () => {
-      showSlide(Number(dot.dataset.slide));
-      resetAutoPlay();
-    });
-  });
-
-  bannerEl.addEventListener('touchstart', e => {
-    touchStartX = e.changedTouches[0].screenX;
-  }, { passive: true });
-
-  bannerEl.addEventListener('touchend', e => {
-    const diff = e.changedTouches[0].screenX - touchStartX;
-    if (Math.abs(diff) > 40) {
-      showSlide(diff < 0 ? currentSlide + 1 : currentSlide - 1);
-      resetAutoPlay();
-    }
-  }, { passive: true });
-
-  const demoBtn = document.getElementById('btnBannerDemoCheck');
-  if (demoBtn) {
-    let demoPaid = false;
-    demoBtn.addEventListener('click', () => {
-      demoPaid = !demoPaid;
-      demoBtn.classList.toggle('demo-paid', demoPaid);
-      demoBtn.textContent = demoPaid
-        ? '✓ Simulasi: Lunas (+Rp 25.000 masuk kas)'
-        : 'Coba Ketuk Simulasi: Belum Lunas';
-    });
-  }
-
-  resetAutoPlay();
-}
-
-document.addEventListener('DOMContentLoaded', initInteractiveBanner);
