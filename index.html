@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0B0F15" />
+  <title>KasWarga Lite — Pencatat Kas & Iuran Lingkungan</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div class="app-container">
+    <section id="loginScreen" class="login-screen">
+      <div class="login-brand">
+        <img src="icons/icon-192.png" alt="Logo KasWarga" class="login-logo" onerror="this.style.display='none'" />
+        <div>
+          <h1 class="login-title">KASWARGA <span>LITE</span></h1>
+          <p class="login-sub">Pencatat Kas & Iuran Lingkungan RT/RW</p>
+        </div>
+      </div>
+
+      <div class="login-badge-wrap">
+        <span class="badge-live">OFFLINE READY • PWA</span>
+      </div>
+
+     <div class="login-hero-banner" id="loginHeroBanner">
+        <div class="banner-slides" id="bannerSlides">
+          <div class="banner-slide active">
+            <div class="balai-sign">🏛️ BALAI RT • TRANSPARANSI KAS</div>
+            <h3>Kelola Kas Lingkungan Lebih Rapi</h3>
+            <p id="bannerLiveInfo">Siap mencatat pemasukan, pengeluaran, dan saldo kas secara offline.</p>
+          </div>
+
+          <div class="banner-slide">
+            <div class="balai-sign">✅ CEKLIS IURAN SEKALI KETUK</div>
+            <h3>Pantau Status Lunas Warga</h3>
+            <p>Tandai warga yang sudah bayar iuran dan saldo kas otomatis bertambah tanpa hitung manual.</p>
+            <button type="button" class="banner-demo-btn" id="btnBannerDemoCheck">Coba Ketuk Simulasi: Belum Lunas</button>
+          </div>
+
+          <div class="banner-slide">
+            <div class="balai-sign">📢 LAPORAN WHATSAPP INSTAN</div>
+            <h3>Kirim Rekap ke Grup RT / Masjid</h3>
+            <p>Susun laporan keuangan beserta daftar warga yang sudah & belum lunas hanya dalam 1 klik.</p>
+          </div>
+        </div>
+
+        <div class="banner-controls">
+          <button type="button" class="banner-arrow" id="btnBannerPrev" aria-label="Sebelumnya">‹</button>
+          <div class="banner-dots" id="bannerDots">
+            <button type="button" class="dot active" data-slide="0"></button>
+            <button type="button" class="dot" data-slide="1"></button>
+            <button type="button" class="dot" data-slide="2"></button>
+          </div>
+          <button type="button" class="banner-arrow" id="btnBannerNext" aria-label="Berikutnya">›</button>
+        </div>
+      </div>
+
+      <div class="card login-card">
+        <h2 class="login-welcome">Selamat Datang, Pengurus!</h2>
+        <p class="hint-text">Masuk untuk mengelola kas & iuran warga (akun baru otomatis terdaftar saat pertama masuk).</p>
+
+        <form id="loginForm">
+          <div class="form-group">
+            <label for="loginPhone">Nomor WhatsApp / ID Pengurus</label>
+            <div class="input-with-prefix">
+              <span class="prefix-flag">🇮🇩 +62</span>
+              <input type="text" id="loginPhone" placeholder="812-3456-7890" required />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="loginPin">PIN Keamanan (6 Digit)</label>
+            <div class="input-with-suffix">
+              <input type="password" id="loginPin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="••••••" required />
+              <button type="button" class="btn-eye" id="btnTogglePin" title="Lihat/Sembunyikan PIN">👁️</button>
+            </div>
+          </div>
+
+          <div class="login-options">
+            <label class="checkbox-label">
+              <input type="checkbox" id="loginRemember" checked />
+              <span>Ingat Saya</span>
+            </label>
+            <button type="button" class="btn-link" id="btnResetPinHint">Lupa PIN?</button>
+          </div>
+
+          <button type="submit" class="btn-primary">MASUK KE DASHBOARD</button>
+        </form>
+
+        <div class="login-divider">
+          <span>Atau</span>
+          <button type="button" class="btn-link-emerald" id="btnWargaView">Masuk sebagai Warga (Cek Iuran)</button>
+        </div>
+      </div>
+
+      <p class="login-footer-note">🔒 Data Tersimpan Aman di Perangkat • KasWarga Lite v1.1</p>
+    </section>
+
+    <div id="mainAppView" class="hidden">
+      <header class="app-header">
+        <div>
+          <div class="header-badges">
+            <span class="badge-live" id="roleBadge">PENGURUS AKTIF</span>
+          </div>
+          <h1 id="headerOrgName">Kas Lingkungan RT 01</h1>
+          <p class="subtitle" id="headerPeriod">Periode: Desember 2026</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn-icon admin-only" id="btnOpenSettings" title="Pengaturan Kas">⚙️</button>
+          <button class="btn-icon" id="btnLogout" title="Keluar / Ganti Akun">🔒</button>
+        </div>
+      </header>
+
+      <section class="balance-card">
+        <div class="balance-label">SALDO KAS SAAT INI</div>
+        <div class="balance-amount" id="totalBalance">Rp 0</div>
+        <div class="balance-grid">
+          <div class="stat-box income">
+            <span class="stat-title">Pemasukan</span>
+            <span class="stat-val" id="totalIncome">Rp 0</span>
+          </div>
+          <div class="stat-box expense">
+            <span class="stat-title">Pengeluaran</span>
+            <span class="stat-val" id="totalExpense">Rp 0</span>
+          </div>
+        </div>
+      </section>
+
+      <main id="tab-kas" class="tab-content active">
+        <div class="card admin-only">
+          <h2 class="card-title">Catat Transaksi Baru</h2>
+          <form id="txForm">
+            <div class="type-toggle">
+              <label class="toggle-opt">
+                <input type="radio" name="txType" value="in" checked />
+                <span class="opt-in">+ Pemasukan</span>
+              </label>
+              <label class="toggle-opt">
+                <input type="radio" name="txType" value="out" />
+                <span class="opt-out">- Pengeluaran</span>
+              </label>
+            </div>
+
+            <div class="form-group">
+              <label for="txDesc">Keterangan / Keperluan</label>
+              <input type="text" id="txDesc" placeholder="Contoh: Infak Jumat / Beli Lampu Jalan" required />
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="txAmount">Nominal (Rp)</label>
+                <input type="number" id="txAmount" min="100" step="100" placeholder="50000" required />
+              </div>
+              <div class="form-group">
+                <label for="txDate">Tanggal</label>
+                <input type="date" id="txDate" required />
+              </div>
+            </div>
+
+            <button type="submit" class="btn-primary">Simpan Transaksi</button>
+          </form>
+        </div>
+
+        <div class="section-header">
+          <h2>Riwayat Mutasi Kas</h2>
+          <select id="filterTxType" class="select-mini">
+            <option value="all">Semua</option>
+            <option value="in">Masuk</option>
+            <option value="out">Keluar</option>
+          </select>
+        </div>
+        <div id="txList" class="item-list"></div>
+      </main>
+
+      <main id="tab-iuran" class="tab-content">
+        <div class="card">
+          <div class="iuran-summary-row">
+            <div>
+              <h2 class="card-title">Status Iuran Warga</h2>
+              <p class="hint-text" id="iuranRateInfo">Iuran wajib: Rp 25.000 / warga</p>
+            </div>
+            <div class="progress-pill" id="iuranProgressText">0 / 0 Lunas</div>
+          </div>
+
+          <form id="wargaForm" class="inline-form admin-only">
+            <input type="text" id="wargaNameInput" placeholder="Tambah nama warga / KK baru..." required />
+            <button type="submit" class="btn-secondary">+ Tambah</button>
+          </form>
+        </div>
+
+        <div id="wargaList" class="item-list"></div>
+      </main>
+
+      <main id="tab-laporan" class="tab-content">
+        <div class="card">
+          <h2 class="card-title">Laporan Kas Otomatis (WhatsApp)</h2>
+          <p class="hint-text">Teks di bawah otomatis disusun dari saldo kas dan ceklis iuran warga.</p>
+          <textarea id="waReportOutput" rows="13" readonly></textarea>
+          <div class="btn-group-row">
+            <button type="button" class="btn-primary" id="btnCopyWa">📋 Salin Teks</button>
+            <button type="button" class="btn-wa" id="btnShareWa">📲 Kirim ke WA</button>
+          </div>
+        </div>
+
+        <div class="card admin-only">
+          <h2 class="card-title">Cadangan Data (Backup / Restore)</h2>
+          <p class="hint-text">Simpan data kas ke file JSON agar aman saat ganti HP.</p>
+          <div class="btn-group-row">
+            <button type="button" class="btn-secondary" id="btnExportJson">⬇️ Ekspor JSON</button>
+            <label class="btn-secondary file-label">
+              ⬆️ Impor JSON
+              <input type="file" id="inputImportJson" accept=".json" hidden />
+            </label>
+          </div>
+        </div>
+      </main>
+
+      <nav class="bottom-nav">
+        <button class="nav-btn active" data-target="tab-kas">
+          <span class="nav-icon">📒</span>
+          <span>Buku Kas</span>
+        </button>
+        <button class="nav-btn" data-target="tab-iuran">
+          <span class="nav-icon">✅</span>
+          <span>Ceklis Iuran</span>
+        </button>
+        <button class="nav-btn" data-target="tab-laporan">
+          <span class="nav-icon">📢</span>
+          <span>Laporan WA</span>
+        </button>
+      </nav>
+    </div>
+  </div>
+
+  <div id="settingsModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <h2>Pengaturan Lingkungan</h2>
+      <form id="settingsForm">
+        <div class="form-group">
+          <label for="setOrgName">Nama RT / Masjid / Komunitas</label>
+          <input type="text" id="setOrgName" required />
+        </div>
+        <div class="form-group">
+          <label for="setPeriod">Periode Laporan</label>
+          <input type="text" id="setPeriod" placeholder="Contoh: Desember 2026" required />
+        </div>
+        <div class="form-group">
+          <label for="setIuranAmount">Nominal Iuran per Warga (Rp)</label>
+          <input type="number" id="setIuranAmount" min="0" step="500" required />
+        </div>
+        <div class="form-group">
+          <label for="setNewPin">Ubah PIN Keamanan (6 Digit)</label>
+          <input type="password" id="setNewPin" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" placeholder="Kosongkan jika tidak diubah" />
+        </div>
+        <div class="btn-group-row">
+          <button type="button" class="btn-secondary" id="btnCloseSettings">Batal</button>
+          <button type="submit" class="btn-primary">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="app.js"></script>
+</body>
+</html>
